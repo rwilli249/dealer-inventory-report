@@ -1,0 +1,53 @@
+# Dealers checked every week.
+#
+#   name      Tab name in the workbook. Keep it stable: history is keyed on it.
+#   brand     Which summary sheet the dealer goes on: toyota, chevrolet, buick_gmc, other.
+#   label     Row label on the summary sheet.
+#   platform  Website platform: dealeron, dealercom, teamvelocity, dealerinspire.
+#   site      Dealer website root.
+#   store     City (DealerOn) or location name (Dealer Inspire) that marks this store's own
+#             units on a site that also lists sister stores' cars. Units elsewhere get
+#             "At This Store = No" and are not counted.
+#   drop_other_stores
+#             true for group websites that list many stores: rows from other stores are
+#             left out of the tab altogether instead of being marked "No".
+
+dealers:
+  # ---------------- Toyota ----------------
+  - {name: Matick Toyota, brand: toyota, label: Matick Toyota, platform: dealeron, site: https://www.maticktoyota.com, store: Macomb}
+  - {name: Page Toyota, brand: toyota, label: Page, platform: teamvelocity, site: https://www.pagetoyota.com}
+  - {name: Suburban Toyota Farmington, brand: toyota, label: Suburban Farmington, platform: dealercom, site: https://www.suburbantoyotaoffarmingtonhills.com}
+  - {name: Suburban Toyota Troy, brand: toyota, label: Suburban Troy, platform: dealercom, site: https://www.suburbantoyotaoftroy.com}
+  - {name: Fox Toyota, brand: toyota, label: Fox, platform: dealercom, site: https://www.toyotabyfox.com}
+  - {name: Golling Toyota, brand: toyota, label: Golling, platform: dealercom, site: https://www.gollingtoyota.com}
+  - {name: Szott M-59 Toyota, brand: toyota, label: Szott, platform: dealercom, site: https://www.szottm59toyota.com}
+  - {name: Victory Toyota Canton, brand: toyota, label: Victory, platform: dealerinspire, site: https://www.victorytoyotacanton.com, store: Victory Toyota of Canton}
+
+  # ---------------- Chevrolet ----------------
+  - {name: Matick Chevrolet, brand: chevrolet, label: Matick Chevrolet, platform: dealeron, site: https://www.matickchevy.com, store: Redford}
+  - {name: Moran Chevrolet, brand: chevrolet, label: Moran, platform: dealeron, site: https://www.moranchevrolet.com, store: Clinton Township}
+  - {name: Serra Chevy Sterling Hts, brand: chevrolet, label: Serra Sterling Heights, platform: dealeron, site: https://www.serrasterlingheights.com, store: Sterling Heights}
+  - {name: Les Stanford Chevrolet, brand: chevrolet, label: Les Stanford, platform: dealeron, site: https://www.lesstanfordchevrolet.com, store: Dearborn}
+  - {name: Bowman Chevrolet, brand: chevrolet, label: Bowman, platform: dealerinspire, site: https://www.bowmanchevy.com}
+  - {name: Feldman Chevy Novi, brand: chevrolet, label: Feldman of Novi, platform: dealeron, site: https://www.feldmanchevyoflivonia.com, store: Novi, drop_other_stores: true}
+  - {name: Feldman Chevy Livonia, brand: chevrolet, label: Feldman of Livonia, platform: dealeron, site: https://www.feldmanchevyoflivonia.com, store: Livonia, drop_other_stores: true}
+  - {name: Serra Chevrolet Southfield, brand: chevrolet, label: Serra Chevrolet, platform: dealeron, site: https://www.serrachevrolet.com, store: Southfield}
+  - {name: LaFontaine Chevy Plymouth, brand: chevrolet, label: Lafontaine of Plymouth, platform: dealeron, site: https://www.familydeal.com, store: Plymouth, drop_other_stores: true}
+
+  # ---------------- Buick GMC ----------------
+  - {name: Matick Buick GMC, brand: buick_gmc, label: Matick, platform: dealeron, site: https://www.matickbuickgmc.com, store: Southfield}
+  - {name: Moran Buick GMC Taylor, brand: buick_gmc, label: Moran, platform: dealeron, site: https://www.taylorbuickgmc.com, store: Taylor}
+  - {name: Fox Buick GMC, brand: buick_gmc, label: Fox, platform: dealercom, site: https://www.foxbuickgmc.com}
+  - {name: Serra Buick GMC Washington, brand: buick_gmc, label: Serra, platform: dealeron, site: https://www.driveserra.com, store: Washington, drop_other_stores: true}
+  - {name: Lunghamer Buick GMC, brand: buick_gmc, label: Lunghamer, platform: dealercom, site: https://www.lunghamerbuickgmc.com}
+  - {name: Causley Buick GMC, brand: buick_gmc, label: Causley, platform: dealeron, site: https://www.jimcausley.com, store: Clinton Township}
+  - {name: LaFontaine Buick GMC Highland, brand: buick_gmc, label: Lafontaine, platform: dealeron, site: https://www.familydeal.com, store: Highland Charter Township, drop_other_stores: true}
+
+  # ---------------- Other (tab only, no summary) ----------------
+  - {name: Avis Ford, brand: other, label: Avis Ford, platform: dealeron, site: https://www.avisford.com, store: Southfield}
+
+# Weekly email. Nothing is sent unless enabled is true AND recipients is not empty.
+email:
+  enabled: false
+  recipients: []
+  subject: "Dealer inventory report - {date}"

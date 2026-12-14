@@ -1,0 +1,34 @@
+name: Tests and cloud probe
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+  # Tries one dealer per platform from GitHub's servers, to see which sites block cloud traffic.
+  # It never fails the build; read the "Run Log" in the uploaded workbook.
+  cloud-probe:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium
+      - name: Probe (visible browser under a virtual display)
+        run: >
+          xvfb-run -a python run_report.py --no-history
+          --only "Matick Chevrolet" --only "Fox Toyota" --only "Page Toyota" --only "Victory Toyota Canton" --only "Bowman Chevrolet"
+          --out-dir probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: cloud-probe, path: probe/}
