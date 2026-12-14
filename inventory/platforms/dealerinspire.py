@@ -27,7 +27,7 @@ def _status(text: str, cond: str) -> str:
         return AT_FACTORY
     if "in stock" in t:
         return IN_STOCK
-    return IN_STOCK if cond != "New" else NOT_SHOWN
+    return NOT_SHOWN
 
 
 def to_vehicle(c: dict) -> Vehicle:

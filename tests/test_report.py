@@ -59,3 +59,10 @@ def test_email_skips_without_smtp(tmp_path, monkeypatch):
     f.write_bytes(b"x")
     assert mailer.send({"email": {"enabled": True, "recipients": ["a@b.c"]}}, f, "2026-12-14", "hi", log=lambda *_: None) is False
     assert mailer.send({"email": {"enabled": False, "recipients": ["a@b.c"]}}, f, "2026-12-14", "hi", log=lambda *_: None) is False
+
+
+def test_in_stock_blank_when_site_shows_no_status():
+    from inventory.model import NOT_SHOWN
+    vs = [V(condition="New", status=NOT_SHOWN, make="Chevrolet", model="Trax")]
+    c = report.counts_for("chevrolet", vs, "dealerinspire")
+    assert c["New In Stock Now"] is None and c["Trax"] == 1

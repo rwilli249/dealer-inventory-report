@@ -12,13 +12,21 @@ from ..model import AT_FACTORY, IN_STOCK, IN_TRANSIT, NOT_SHOWN, Vehicle, money,
 
 JS = r"""
 async () => {
+  for (let i = 0; i < 20 && !performance.getEntriesByType('resource').some(e => e.name.includes('/cosmos/srp/vehicles/')); i++)
+    await new Promise(r => setTimeout(r, 500));
   const html = document.documentElement.outerHTML;
   let dealerId = null, pageId = null, baseFilter = null;
   const tag = document.getElementById('dealeron_tagging_data');
   if (tag) { try { const t = JSON.parse(tag.textContent); dealerId = t.dealerId; pageId = t.pageId; } catch (e) {} }
   if (!pageId) { const m = html.match(/"PageId"\s*:\s*(\d+)/); if (m) pageId = m[1]; }
   if (!dealerId) { const m = html.match(/"DealerId"\s*:\s*(\d+)/); if (m) dealerId = m[1]; }
-  const bf = html.match(/"BaseFilter"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  // Prefer the exact filter the page itself used for its first request.
+  for (const e of performance.getEntriesByType('resource')) {
+    if (!e.name.includes('/cosmos/srp/vehicles/')) continue;
+    const raw = new URL(e.name).searchParams.get('baseFilter');
+    if (raw) { try { baseFilter = atob(raw); } catch (err) {} }
+  }
+  const bf = baseFilter ? null : html.match(/"BaseFilter"\s*:\s*"((?:[^"\\]|\\.)*)"/);
   if (bf) { try { baseFilter = JSON.parse('"' + bf[1] + '"'); } catch (e) { baseFilter = bf[1]; } }
   if (!dealerId || !pageId) throw new Error('DealerOn ids not found on ' + location.href);
   if (!baseFilter) baseFilter = location.pathname.toLowerCase().includes('used') ? "type='u'" : "type='n'";

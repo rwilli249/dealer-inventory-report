@@ -1,7 +1,7 @@
 """Summary-sheet definitions and count logic (pure Python, no Excel)."""
 from __future__ import annotations
 
-from .model import IN_STOCK, Vehicle
+from .model import IN_STOCK, NOT_SHOWN, Vehicle
 
 # Each column: (header, predicate over a vehicle already known to be at this store).
 # Model columns count New units only; "Used" counts Used + CPO.
@@ -55,7 +55,7 @@ SHEETS = {
         "notes": [
             '* Silverado All = Silverado 1500 only (no HD, no EV). 2.7 = TurboMax. Trucks with the 3.0 diesel or other engines are in "All" but not in 2.7/5.3/6.2.',
             "* TrailBlazer includes Trailblazer Limited. Equinox ICE / Blazer ICE exclude the EV versions.",
-            "* Bowman's site does not list engines on its result cards, so Bowman's Silverado engine columns are blank.",
+            "* Bowman's site does not list engines or lot status on its result cards, so Bowman's Silverado engine columns and New In Stock Now are blank.",
             "* Feldman Novi/Livonia and LaFontaine Plymouth come from group websites; only that store's units are counted.",
         ],
     },
@@ -94,5 +94,8 @@ BLANK_FOR_PLATFORM = {
 def counts_for(brand: str, vehicles: list[Vehicle], platform: str | None = None) -> dict[str, int | None]:
     sheet = SHEETS[brand]
     mine = [v for v in vehicles if v.at_this_store == "Yes"]
-    blanks = BLANK_FOR_PLATFORM.get(platform or "", set())
+    blanks = set(BLANK_FOR_PLATFORM.get(platform or "", set()))
+    new = [v for v in mine if v.condition == "New"]
+    if new and all(v.status == NOT_SHOWN for v in new):  # site doesn't say what's on the lot
+        blanks.add("New In Stock Now")
     return {h: (None if h in blanks else sum(1 for v in mine if f(v))) for h, f in sheet["columns"]}

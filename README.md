@@ -91,8 +91,8 @@ environment variables instead. Without them the run logs "nothing was sent" and 
 ## Known gaps
 
 * **Page Toyota** doesn't show in-stock vs in-transit, so its "New In Stock Now" is blank.
-* **Bowman Chevrolet** (Dealer Inspire) doesn't list engines on its result cards, so its
-  Silverado 2.7 / 5.3 / 6.2 columns are blank. The December workbook took those from the site's
+* **Bowman Chevrolet** (Dealer Inspire) doesn't list engines or lot status on its result cards,
+  so its Silverado 2.7 / 5.3 / 6.2 columns and "New In Stock Now" are blank. The December workbook took those from the site's
   filter by hand.
 * Group websites (Feldman, LaFontaine, Matick, Victory) list sister stores' cars. Each dealer's
   `store` setting decides which units count. If no unit matches, the Run Log says so.
