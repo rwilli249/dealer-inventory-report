@@ -133,9 +133,80 @@ def counts_snapshot(results) -> dict:
             out[r.dealer["name"]] = counts_for(r.dealer["brand"], r.vehicles, r.dealer["platform"])
     return out
 
-def write(results, prev: dict, run_date: str, out_path: Path) -> Path:
+def _ordering_sheet(wb, orders, run_date: str):
+    from .ordering import AGED_DAYS, MATICK, seasonal_note
+
+    ws = wb.create_sheet("Matick Ordering")
+    ws.cell(1, 1, f"Matick Ordering Summary — week of {_fmt_date(run_date)}").font = TITLE
+    ws.cell(2, 1, "Season (general industry pattern, not measured from this data): " + seasonal_note(run_date))
+    ws.cell(3, 1, "\"Left stock\" = VINs on the site last run and gone this run. Mostly retail sales, sometimes dealer trades. "
+                  "Days supply = new units on hand incl. in transit, divided by the daily left-stock rate.")
+    row = 5
+    heads = ["Model line", "Action", "Suggested order", "On hand (new)", "On lot", "In transit / factory",
+             f"On lot > {AGED_DAYS} days", "Left stock since last run", "Matick days supply", "Market days supply",
+             "Market turn / 30 days", "Matick share of inventory", "Matick share of units sold", "Why"]
+    pct = lambda x: None if x is None else round(x, 3)
+    days = lambda x: None if x is None else ("no sales" if x == float("inf") else round(x))
+    for o in orders:
+        ws.cell(row, 1, MATICK[o.brand] + (f"  (compared with {o.prev_date})" if o.prev_date else "")).font = Font(bold=True, size=12)
+        row += 1
+        for n in o.notes:
+            ws.cell(row, 1, n)
+            row += 1
+        if o.rows:
+            for j, h in enumerate(heads, 1):
+                c = ws.cell(row, j, h)
+                c.font = BOLD
+                c.fill = HEADER_FILL
+                c.alignment = Alignment(wrap_text=True)
+            row += 1
+            for r in o.rows:
+                vals = [r["line"], r["action"], r["suggested"], r["on_hand"], r["in_stock"], r["pipeline"], r["aged"],
+                        r["left"], days(r["days_supply"]), days(r["peer_days_supply"]), pct(r["peer_turn"]),
+                        pct(r["share_inv"]), pct(r["share_sold"]), r["why"]]
+                for j, v in enumerate(vals, 1):
+                    c = ws.cell(row, j, v)
+                    if j in (11, 12, 13) and isinstance(v, float):
+                        c.number_format = "0%"
+                fill = {"Order more": GREEN, "Hold / reduce": RED}.get(r["action"])
+                if fill:
+                    ws.cell(row, 2).fill = fill
+                row += 1
+        if o.trends:
+            row += 1
+            ws.cell(row, 1, "Trends").font = BOLD
+            row += 1
+            for t in o.trends:
+                ws.cell(row, 1, "• " + t)
+                row += 1
+        if o.changes:
+            row += 1
+            ws.cell(row, 1, "Significant week-over-week changes at other dealers (±5 units and ±20%; matches to the trend listed first)").font = BOLD
+            row += 1
+            for j, h in enumerate(["Dealer", "Model line", "Before", "Now", "Change", "Change %", "Since", "Matches trend?", "Why it matters"], 1):
+                c = ws.cell(row, j, h)
+                c.font = BOLD
+                c.fill = HEADER_FILL
+            row += 1
+            for ch in o.changes:
+                vals = [ch["dealer"], ch["line"], ch["before"], ch["after"], ch["change"], round(ch["pct"], 3),
+                        ch["since"], "Yes" if ch["aligns"] else "", ch["why"]]
+                for j, v in enumerate(vals, 1):
+                    c = ws.cell(row, j, v)
+                    if j == 6:
+                        c.number_format = "0%"
+                ws.cell(row, 5).fill = GREEN if ch["change"] > 0 else RED
+                row += 1
+        row += 2
+    for j, w in enumerate([24, 14, 10, 9, 8, 10, 9, 10, 10, 10, 10, 10, 10, 90], 1):
+        ws.column_dimensions[get_column_letter(j)].width = w
+
+
+def write(results, prev: dict, run_date: str, out_path: Path, orders=None) -> Path:
     wb = Workbook()
     wb.remove(wb.active)
+    if orders:
+        _ordering_sheet(wb, orders, run_date)
     for brand in ("toyota", "chevrolet", "buick_gmc"):
         _summary_sheet(wb, brand, results, prev, run_date)
     _run_log(wb, results, run_date)

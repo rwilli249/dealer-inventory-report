@@ -5,6 +5,7 @@ Every week this reads the new and used inventory straight from 25 dealers' own w
 
 | Sheet | What it shows |
 |---|---|
+| Matick Ordering | Ordering call for Matick Toyota, Chevrolet and Buick GMC by model line, market trends, and big week-over-week moves at other dealers (details below). |
 | Toyota / Chevrolet / Buick GMC Summary | New units by model per dealer, used count, new in stock now. Under each dealer, the change since the previous run (green up, red down, yellow flat). |
 | Run Log | Which dealers were read, how many vehicles, and why any failed. |
 | One tab per dealer | Every vehicle on that store's site. |
@@ -13,6 +14,33 @@ Every week this reads the new and used inventory straight from 25 dealers' own w
 The layout and counting rules match the December 10, 2026 workbook. Rebuilding that workbook's
 data with this code gives the same summary numbers, except for three columns the websites don't
 support (see "Known gaps").
+
+## Matick ordering summary
+
+Dealer sites show inventory, not sales. So the report treats a VIN that was on a dealer's site
+last week and is gone this week as **left stock**. That's almost always a sale, but it can also
+be a dealer trade or a wholesale unit. Each week's vehicle list is saved in `history/vehicles/`
+so the next run can tell what left.
+
+For each Matick model line the sheet shows:
+
+* new units on hand, on the lot, and in transit/at the factory, plus units on the lot more than 90 days
+* units that left stock, Matick's days supply, and the market's (the other same-brand dealers in this report)
+* Matick's share of the group's inventory vs. its share of units that left stock
+* **Action**: *Order more* (with a suggested unit count to reach the market's days supply, held between 30 and 75 days), *Maintain*, or *Hold / reduce* (more than 1.5× the target days supply). If fewer than 3 Matick units left stock, Matick's rate is blended with the market's, and the row says so.
+
+Below that come the fastest- and slowest-moving lines at other dealers, and any dealer/line that
+moved at least ±5 units and ±20% since the last run. Moves that match the trend are listed first,
+such as a drawdown on a fast-moving line.
+
+Limits worth knowing:
+
+* The first live run only shows inventory. Sell rates start with the second weekly run (the
+  December 10 workbook is saved as week zero, so a run in mid-December already has one comparison).
+* One week of data is noisy. Weigh the suggestions more heavily once a month of history has built up.
+* Seasonality needs a year of history. Until then the seasonal line is a general Michigan-dealer
+  pattern, labelled as such, and isn't measured from this data.
+* The suggested order is a starting point. It doesn't know allocation, incentives or factory constraints.
 
 ## How each site is read
 

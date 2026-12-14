@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from inventory import history, mailer, report
+from inventory import history, mailer, ordering, report, snapshots
 from inventory.classify import classify
 from inventory.model import COLUMNS, from_row, to_row
 from inventory.scrape import DealerResult
@@ -62,6 +62,7 @@ def main(argv=None) -> int:
     ap.add_argument("--date", default=date.today().isoformat(), help="run date, YYYY-MM-DD")
     ap.add_argument("--out-dir", default=str(ROOT / "reports"))
     ap.add_argument("--history-dir", default=str(ROOT / "history" / "counts"))
+    ap.add_argument("--snapshot-dir", default=str(ROOT / "history" / "vehicles"))
     ap.add_argument("--headless", action="store_true", help="hide the browser (Cloudflare sites may then block)")
     ap.add_argument("--channel", default=None, help="browser to use: msedge, chrome, or omit for Playwright Chromium")
     ap.add_argument("--from-workbook", help="build the report from an existing workbook's 'All Vehicles' sheet")
@@ -86,8 +87,12 @@ def main(argv=None) -> int:
 
     hist = Path(args.history_dir)
     prev = history.previous(hist, args.date)
+    snaps = Path(args.snapshot_dir)
+    orders = ordering.build(results, snapshots.previous(snaps, args.date), prev, args.date)
     out = Path(args.out_dir) / f"Dealer Inventory Report {args.date}.xlsx"
-    report.write(results, prev, args.date, out)
+    report.write(results, prev, args.date, out, orders)
+    order_text = ordering.to_text(orders, args.date)
+    (Path(args.out_dir) / f"Matick Ordering Summary {args.date}.txt").write_text(order_text)
     print(f"Wrote {out}")
 
     vehicles_csv = Path(args.out_dir) / f"vehicles-{args.date}.csv.gz"
@@ -100,8 +105,9 @@ def main(argv=None) -> int:
 
     if not args.no_history and not args.only:
         history.save(hist, args.date, report.counts_snapshot(results))
+        snapshots.save(snaps, args.date, results)
 
-    summary = text_summary(results, args.date)
+    summary = text_summary(results, args.date) + "\n\n" + order_text
     print(summary)
     if args.send_email:
         mailer.send(cfg, out, args.date, summary)
