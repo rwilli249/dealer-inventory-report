@@ -1,4 +1,4 @@
-"""Optional weekly email. Off unless dealers.yaml has email.enabled: true AND recipients.
+"""Optional weekly email. Sent only with email.enabled: true, recipients, and SMTP settings.
 
 SMTP settings come from environment variables so no password lives in the repo:
   SMTP_HOST, SMTP_PORT (default 587), SMTP_USER, SMTP_PASSWORD, SMTP_FROM (default SMTP_USER)
@@ -19,7 +19,8 @@ def send(cfg: dict, attachment: Path, run_date: str, summary_text: str, log=prin
         return False
     host = os.environ.get("SMTP_HOST")
     if not host:
-        raise RuntimeError("email.enabled is true but SMTP_HOST is not set")
+        log("Email is on, but SMTP_HOST is not set, so nothing was sent. Add the SMTP settings to send.")
+        return False
     user = os.environ.get("SMTP_USER")
     sender = os.environ.get("SMTP_FROM") or user
     msg = EmailMessage()

@@ -46,8 +46,12 @@ dealers:
   # ---------------- Other (tab only, no summary) ----------------
   - {name: Avis Ford, brand: other, label: Avis Ford, platform: dealeron, site: https://www.avisford.com, store: Southfield}
 
-# Weekly email. Nothing is sent unless enabled is true AND recipients is not empty.
+# Weekly email. Sent only when enabled is true, recipients is not empty AND the SMTP settings
+# exist (GitHub repository secrets SMTP_HOST etc., or environment variables on a PC).
+# Until the SMTP settings are added, runs skip the email and say so in the log.
 email:
-  enabled: false
-  recipients: []
+  enabled: true
+  recipients:
+    - mwilliams@matickauto.com
+    - rwilli24@gmail.com
   subject: "Dealer inventory report - {date}"

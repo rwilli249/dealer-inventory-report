@@ -50,3 +50,12 @@ def test_failed_dealer_shows_failed_not_zero(tmp_path):
     ws = load_workbook(out)["Chevrolet Summary"]
     assert ws["C3"].value == 1 and ws["C4"].value == -2
     assert ws["C5"].value == "FAILED"
+
+
+def test_email_skips_without_smtp(tmp_path, monkeypatch):
+    from inventory import mailer
+    monkeypatch.delenv("SMTP_HOST", raising=False)
+    f = tmp_path / "r.xlsx"
+    f.write_bytes(b"x")
+    assert mailer.send({"email": {"enabled": True, "recipients": ["a@b.c"]}}, f, "2026-12-14", "hi", log=lambda *_: None) is False
+    assert mailer.send({"email": {"enabled": False, "recipients": ["a@b.c"]}}, f, "2026-12-14", "hi", log=lambda *_: None) is False

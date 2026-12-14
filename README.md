@@ -60,50 +60,33 @@ on the same platform and change the name, label, site and store.
 
 ## Running it
 
-One-time setup on the Windows PC that will run it (needs Python 3.10+):
+**Weekly, automatically, on GitHub.** `.github/workflows/weekly.yml` runs every Monday at
+11:00 UTC (6:00 AM Eastern in winter, 7:00 AM in summer). It reads every dealer, sends the email,
+keeps the workbook for 90 days under the run's **Artifacts** (Actions tab → the run → Artifacts),
+and commits that week's history to `history/`. You can also start it any time with **Actions →
+Weekly dealer inventory report → Run workflow**. GitHub only runs the schedule once this is on
+the `main` branch.
+
+On December 14, 2026, a run from GitHub's servers read all five platforms, Bowman and Victory
+behind Cloudflare included. If a site starts blocking GitHub later, that dealer shows **FAILED**,
+never zero. The next run then compares against that dealer's last good run. The fallback is to
+run it on a Windows PC:
 
 ```powershell
 git clone https://github.com/rwilli249/dealer-inventory-report
 cd dealer-inventory-report
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 .\.venv\Scripts\python.exe run_report.py --channel msedge --only "Fox Toyota"   # quick test
+powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1               # every Monday 7 AM
 ```
-
-Schedule it for every Monday at 7:00 AM:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1
-```
-
-The workbook lands in `reports\Dealer Inventory Report YYYY-MM-DD.xlsx`. Each run's counts are
-saved in `history/counts/` and pushed to GitHub, so next week's change rows have something to
-compare against. The first run compares against the December 10 workbook.
-
-### Why a PC and not GitHub Actions
-
-Bowman Chevrolet and Victory Toyota sit behind Cloudflare. In a normal browser on a home or
-office connection the check clears by itself in a few seconds. From cloud servers it often
-does not, and the code never tries to get around a block. The `cloud-probe` job in
-`.github/workflows/ci.yml` tests one dealer per platform from GitHub's servers on every pull
-request. If it shows every platform getting through, the weekly run can move to a GitHub
-Actions schedule.
-
-A dealer that can't be read shows **FAILED** on the summary, never zero, and its change row is
-skipped. The next run compares against that dealer's last good run.
 
 ## Email
 
-The weekly run can email the workbook to a distribution list. It is **off** until you turn it
-on in `dealers.yaml`:
-
-```yaml
-email:
-  enabled: true
-  recipients: [someone@example.com]
-```
-
-and set the mail server on the PC as environment variables: `SMTP_HOST`, `SMTP_PORT`
-(default 587), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`.
+Recipients live in `dealers.yaml` under `email.recipients`. The email carries the ordering summary
+as text and the workbook as an attachment. **Nothing is sent until the SMTP settings exist.** Add
+these as repository secrets (Settings → Secrets and variables → Actions): `SMTP_HOST`,
+`SMTP_PORT` (default 587), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. On a PC, set them as
+environment variables instead. Without them the run logs "nothing was sent" and carries on.
 
 ## Known gaps
 

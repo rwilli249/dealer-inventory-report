@@ -1,0 +1,54 @@
+name: Weekly dealer inventory report
+
+on:
+  schedule:
+    - cron: "0 11 * * 1"   # Mondays 11:00 UTC = 6:00 AM Eastern (7:00 AM during daylight time)
+  workflow_dispatch:
+    inputs:
+      send_email:
+        description: "Email the report (only if dealers.yaml turns email on)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency: weekly-report
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium
+      - name: Build the report
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          TZ: America/Detroit
+        run: |
+          EMAIL_FLAG=""
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.send_email }}" = "true" ]; then EMAIL_FLAG="--send-email"; fi
+          xvfb-run -a python run_report.py $EMAIL_FLAG
+      - name: Data-quality summary
+        if: always()
+        run: python scripts/check_report.py reports/*.xlsx || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dealer-inventory-report-${{ github.run_number }}
+          path: reports/
+          retention-days: 90
+      - name: Save this week's history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history
+          git diff --cached --quiet || git commit -m "Weekly history $(date +%F)"
+          git push
