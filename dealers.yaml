@@ -49,8 +49,9 @@ dealers:
 # Weekly email. Sent only when enabled is true, recipients is not empty AND the SMTP settings
 # exist (GitHub repository secrets SMTP_HOST etc., or environment variables on a PC).
 # Until the SMTP settings are added, runs skip the email and say so in the log.
+# Kept off until the first test email (Run workflow -> "test_recipient") has been approved.
 email:
-  enabled: true
+  enabled: false
   recipients:
     - mwilliams@matickauto.com
     - rwilli24@gmail.com

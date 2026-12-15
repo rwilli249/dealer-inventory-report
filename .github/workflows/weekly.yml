@@ -9,6 +9,10 @@ on:
         description: "Email the report (only if dealers.yaml turns email on)"
         type: boolean
         default: true
+      test_recipient:
+        description: "Send only to this one address as a test (works even while the weekly email is off)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -31,10 +35,11 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          EMAIL_TEST_TO: ${{ inputs.test_recipient }}
           TZ: America/Detroit
         run: |
           EMAIL_FLAG=""
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.send_email }}" = "true" ]; then EMAIL_FLAG="--send-email"; fi
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.send_email }}" = "true" ] || [ -n "${{ inputs.test_recipient }}" ]; then EMAIL_FLAG="--send-email"; fi
           xvfb-run -a python run_report.py $EMAIL_FLAG
       - name: Data-quality summary
         if: always()
@@ -45,6 +50,15 @@ jobs:
           name: dealer-inventory-report-${{ github.run_number }}
           path: reports/
           retention-days: 90
+      - name: Keep a copy of the workbook on the "reports" branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/out && cp reports/*.xlsx reports/*.txt /tmp/out/
+          git fetch origin reports:reports 2>/dev/null || true
+          git worktree add /tmp/rb reports 2>/dev/null || (git worktree add --orphan -b reports /tmp/rb)
+          cp /tmp/out/* /tmp/rb/
+          cd /tmp/rb && git add -A && (git diff --cached --quiet || git commit -m "Report $(date +%F)") && git push origin reports
       - name: Save this week's history
         run: |
           git config user.name "github-actions[bot]"
