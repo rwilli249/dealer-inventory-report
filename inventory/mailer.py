@@ -14,6 +14,10 @@ from pathlib import Path
 def send(cfg: dict, attachment: Path, run_date: str, summary_text: str, log=print) -> bool:
     email = (cfg or {}).get("email") or {}
     recipients = [r for r in (email.get("recipients") or []) if r]
+    test_to = os.environ.get("EMAIL_TEST_TO", "").strip()
+    if test_to:  # one-off test send to a single address, even while the weekly email is off
+        recipients, email = [test_to], {**email, "enabled": True}
+        log(f"Test send: only to {test_to}.")
     if not email.get("enabled") or not recipients:
         log("Email is off (email.enabled is false or no recipients), so nothing was sent.")
         return False

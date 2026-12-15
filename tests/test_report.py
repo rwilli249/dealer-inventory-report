@@ -66,3 +66,14 @@ def test_in_stock_blank_when_site_shows_no_status():
     vs = [V(condition="New", status=NOT_SHOWN, make="Chevrolet", model="Trax")]
     c = report.counts_for("chevrolet", vs, "dealerinspire")
     assert c["New In Stock Now"] is None and c["Trax"] == 1
+
+
+def test_email_test_override_without_smtp(tmp_path, monkeypatch):
+    from inventory import mailer
+    monkeypatch.delenv("SMTP_HOST", raising=False)
+    monkeypatch.setenv("EMAIL_TEST_TO", "t@x.y")
+    logs = []
+    f = tmp_path / "r.xlsx"
+    f.write_bytes(b"x")
+    assert mailer.send({"email": {"enabled": False, "recipients": ["a@b.c"]}}, f, "d", "s", log=logs.append) is False
+    assert any("only to t@x.y" in m for m in logs) and any("SMTP_HOST" in m for m in logs)

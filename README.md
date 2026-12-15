@@ -82,11 +82,25 @@ powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1               
 
 ## Email
 
-Recipients live in `dealers.yaml` under `email.recipients`. The email carries the ordering summary
-as text and the workbook as an attachment. **Nothing is sent until the SMTP settings exist.** Add
-these as repository secrets (Settings → Secrets and variables → Actions): `SMTP_HOST`,
-`SMTP_PORT` (default 587), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. On a PC, set them as
-environment variables instead. Without them the run logs "nothing was sent" and carries on.
+The report is sent from a Gmail account over SMTP, using a Google **app password** (a
+16-character password for this one use, which you can revoke any time). Add these repository
+secrets (Settings → Secrets and variables → Actions → New repository secret):
+
+| Secret | Value |
+|---|---|
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORT` | `587` |
+| `SMTP_USER` | the Gmail address |
+| `SMTP_PASSWORD` | the app password (myaccount.google.com/apppasswords; needs 2-Step Verification) |
+| `SMTP_FROM` | the Gmail address |
+
+Then send one test: **Actions → Weekly dealer inventory report → Run workflow**, and put one
+address in *test_recipient*. Once the test looks right, set `email.enabled: true` in
+`dealers.yaml` and the Monday run emails everyone under `email.recipients`.
+
+Outlook / Microsoft 365 isn't used, because Microsoft has turned off password-based SMTP sign-in
+for most accounts. Sending from a company Microsoft 365 mailbox would need an app registration
+approved by its IT admin.
 
 ## Known gaps
 
