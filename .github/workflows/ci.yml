@@ -1,0 +1,35 @@
+name: Tests and cloud probe
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+  # Full run of every dealer from GitHub's servers, without saving history. Never fails the build;
+  # the data-quality summary is printed in the log and the workbook is uploaded.
+  cloud-probe:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt && python -m playwright install --with-deps chromium
+      - name: Run every dealer (visible browser under a virtual display)
+        run: xvfb-run -a python run_report.py --no-history --out-dir probe
+      - name: Data-quality summary
+        if: always()
+        run: python scripts/check_report.py probe/*.xlsx
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: cloud-probe, path: probe/}
