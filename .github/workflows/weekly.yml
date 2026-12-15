@@ -50,6 +50,15 @@ jobs:
           name: dealer-inventory-report-${{ github.run_number }}
           path: reports/
           retention-days: 90
+      - name: Keep a copy of the workbook on the "reports" branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/out && cp reports/*.xlsx reports/*.txt /tmp/out/
+          git fetch origin reports:reports 2>/dev/null || true
+          git worktree add /tmp/rb reports 2>/dev/null || (git worktree add --orphan -b reports /tmp/rb)
+          cp /tmp/out/* /tmp/rb/
+          cd /tmp/rb && git add -A && (git diff --cached --quiet || git commit -m "Report $(date +%F)") && git push origin reports
       - name: Save this week's history
         run: |
           git config user.name "github-actions[bot]"
