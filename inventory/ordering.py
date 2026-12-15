@@ -13,13 +13,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from .model import IN_STOCK
+from .model import AT_FACTORY, IN_STOCK
 from .summary import SHEETS
 
 MATICK = {"toyota": "Matick Toyota", "chevrolet": "Matick Chevrolet", "buick_gmc": "Matick Buick GMC"}
 BRAND_NAMES = {"toyota": "Toyota", "chevrolet": "Chevrolet", "buick_gmc": "Buick GMC"}
 
 TARGET_DAYS_MIN, TARGET_DAYS_MAX, TARGET_DAYS_DEFAULT = 30, 75, 60
+MIN_DAYS_FOR_RATES = 6  # shorter gaps between runs give sell rates too noisy to order from
 AGED_DAYS = 90
 SIGNIFICANT_ABS, SIGNIFICANT_PCT = 5, 0.20
 
@@ -125,7 +126,9 @@ def line_stats(vehicles, prev_rows, prev_date: str | None, run_date: str, lines:
         for r in prev_new:
             s = out[r["report_column"]]
             s.prev += 1
-            if r["vin"] not in now_all_vins:
+            # Units still being built often carry a placeholder VIN that changes when the real one
+            # is assigned, so only units that had reached the dealer count as having left stock.
+            if r["vin"] not in now_all_vins and r.get("status") != AT_FACTORY:
                 s.left += 1
         for v in now_new:
             if v.vin not in prev_vins:
@@ -183,10 +186,11 @@ def build_brand(brand: str, results, prev_snap: dict, prev_counts: dict, run_dat
         peer_stats[name] = st
         for c in lines:
             _add(peer_tot[c], st[c])
-    have_sales = mprev is not None and any(peer_tot[c].left is not None for c in lines)
+    gap = mstats[lines[0]].days if lines else None
+    have_sales = mprev is not None and gap is not None and gap >= MIN_DAYS_FOR_RATES and any(peer_tot[c].left is not None for c in lines)
 
     # Market heat ranking by peer turn
-    turns = sorted((peer_tot[c].turn, c) for c in lines if peer_tot[c].turn is not None)
+    turns = sorted((peer_tot[c].turn, c) for c in lines if peer_tot[c].turn is not None) if have_sales else []
     hot = {c for _, c in turns[-max(1, len(turns) // 3):]} if turns else set()
     cold = {c for _, c in turns[: max(1, len(turns) // 3)]} if turns else set()
 
@@ -202,7 +206,7 @@ def build_brand(brand: str, results, prev_snap: dict, prev_counts: dict, run_dat
         }
         if not have_sales:
             row["action"] = "Need 2nd week"
-            row["why"] = "Sell rates need two weekly snapshots."
+            row["why"] = "Sell rates need two runs at least a week apart."
             out.rows.append(row)
             continue
         target = TARGET_DAYS_DEFAULT
@@ -258,7 +262,10 @@ def build_brand(brand: str, results, prev_snap: dict, prev_counts: dict, run_dat
             more = "more" if si > ss else "less"
             out.trends.append(f"{r['line']}: Matick holds {si:.0%} of the group's inventory but had {ss:.0%} of the units that left stock, so it is carrying {more} than its sales share.")
     else:
-        out.notes.append("Sell-rate trends start with the second weekly run. This week shows inventory only.")
+        if gap is not None and gap < MIN_DAYS_FOR_RATES:
+            out.notes.append(f"The last snapshot is only {gap} days old, too short for reliable sell rates. This report shows inventory and aging only; order suggestions start with next week's run.")
+        else:
+            out.notes.append("Sell-rate trends start with the second weekly run. This week shows inventory only.")
 
     # Significant week-over-week changes at other dealers
     market_dir = {}
@@ -313,6 +320,10 @@ def to_text(orders: list[BrandOrdering], run_date: str) -> str:
             out.append(f"- {r['action']}{q}: {r['line']} ({r['why']})")
         if not acts and o.rows and o.rows[0]["action"] != "Need 2nd week":
             out.append("- No line needs a change this week.")
+        if o.rows and o.rows[0]["action"] == "Need 2nd week":
+            out.append("New inventory by line (on hand / on lot / in transit or at factory / on lot over 90 days):")
+            for r in o.rows:
+                out.append(f"  {r['line']}: {r['on_hand']} / {r['in_stock']} / {r['pipeline']} / {r['aged']}")
         if o.trends:
             out.append("Trends:")
             out.extend(f"  * {t}" for t in o.trends)

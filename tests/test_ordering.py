@@ -66,3 +66,11 @@ def test_first_week_needs_history(tmp_path):
 def test_matick_failed(tmp_path):
     o = ordering.build_brand("toyota", [DealerResult(D("Matick Toyota", "M"), ok=False)], {}, {}, "2026-12-14")
     assert not o.rows and "could not be read" in o.notes[0]
+
+
+def test_short_gap_shows_inventory_only(tmp_path):
+    m, p = D("Matick Toyota", "Matick Toyota"), D("Fox Toyota", "Fox")
+    w1 = [DealerResult(m, [car("Matick Toyota", "A", "RAV4")], ok=True), DealerResult(p, [car("Fox Toyota", "B", "RAV4")], ok=True)]
+    snapshots.save(tmp_path, "2026-12-10", w1)
+    o = ordering.build_brand("toyota", w1, snapshots.previous(tmp_path, "2026-12-14"), {}, "2026-12-14")
+    assert o.rows[0]["action"] == "Need 2nd week" and "only 4 days old" in o.notes[0]
