@@ -1,0 +1,75 @@
+MATICK ORDERING SUMMARY - week of 2026-12-21
+
+Season (general pattern, not measured from this data): December is usually the second-strongest month: year-end sales, luxury and truck buyers, and fleet/business purchases for tax reasons. Order for January, which is typically slow.
+
+== Matick Toyota ==
+- Hold / reduce: 4Runner (one of the slowest-moving lines in the market; market sells about 18% of its stock a month; Matick 158 days supply vs market 167 (target 75); only 1 Matick unit left stock, so the rate is blended with the market's)
+- Order more ~21 units: Camry (market sells about 56% of its stock a month; Matick 28 days supply vs market 57 (target 57))
+- Order more ~4 units: Corolla (one of the fastest-moving lines in the market; market sells about 69% of its stock a month; Matick 35 days supply vs market 45 (target 45))
+- Hold / reduce: Grand Highlander (market sells about 59% of its stock a month; Matick 116 days supply vs market 58 (target 58); only 0 Matick units left stock, so the rate is blended with the market's)
+- Hold / reduce: Grand Highlander Hybrid (one of the fastest-moving lines in the market; market sells about 103% of its stock a month; Matick 58 days supply vs market 31 (target 31); only 0 Matick units left stock, so the rate is blended with the market's)
+- Order more ~5 units: RAV4 Hybrid (one of the slowest-moving lines in the market; market sells about 32% of its stock a month; Matick 50 days supply vs market 92 (target 75); only 2 Matick units left stock, so the rate is blended with the market's)
+- Order more ~1 units: Sienna (market sells about 49% of its stock a month; Matick 60 days supply vs market 69 (target 69); only 1 Matick unit left stock, so the rate is blended with the market's)
+- Hold / reduce: Tacoma (one of the slowest-moving lines in the market; market sells about 22% of its stock a month; Matick 181 days supply vs market 135 (target 75); only 1 Matick unit left stock, so the rate is blended with the market's)
+Trends:
+  * Grand Highlander Hybrid: other dealers are selling about 103% of their stock a month (measured over the last 11 days); Matick 0% (Matick is selling it slower than the market).
+  * RAV4: other dealers are selling about 93% of their stock a month (measured over the last 11 days); Matick 61% (Matick is selling it slower than the market).
+  * Corolla: other dealers are selling about 69% of their stock a month (measured over the last 11 days); Matick 86% (Matick is keeping pace).
+  * 4Runner is the slowest mover at other dealers (18% a month).
+  * Tacoma is the slowest mover at other dealers (22% a month).
+  * Grand Highlander Hybrid: Matick holds 20% of the group's inventory but had 0% of the units that left stock, so it is carrying more than its sales share.
+  * Grand Highlander: Matick holds 16% of the group's inventory but had 0% of the units that left stock, so it is carrying more than its sales share.
+  * Tundra: Matick holds 22% of the group's inventory but had 7% of the units that left stock, so it is carrying more than its sales share.
+Notable changes at other dealers:
+  * Suburban Troy RAV4: 24 -> 36 (+12), restocking a fast-moving line
+  * Fox RAV4: 12 -> 5 (-7), drawdown on a fast-moving line
+  * Szott RAV4: 17 -> 23 (+6), restocking a fast-moving line
+
+== Matick Chevrolet ==
+- Hold / reduce: Trax (market sells about 27% of its stock a month; Matick 322 days supply vs market 110 (target 75); 63 of 134 on the lot over 90 days)
+- Hold / reduce: TrailBlazer (market sells about 20% of its stock a month; Matick 235 days supply vs market 161 (target 75); 11 of 31 on the lot over 90 days; only 1 Matick unit left stock, so the rate is blended with the market's)
+- Hold / reduce: Equinox EV (one of the slowest-moving lines in the market; market sells about 8% of its stock a month; Matick 749 days supply vs market 378 (target 75); 2 of 2 on the lot over 90 days; only 0 Matick units left stock, so the rate is blended with the market's)
+- Hold / reduce: Blazer ICE (market sells about 12% of its stock a month; Matick 184 days supply vs market 251 (target 75); 22 of 42 on the lot over 90 days; only 2 Matick units left stock, so the rate is blended with the market's)
+- Hold / reduce: Blazer EV (one of the slowest-moving lines in the market; market sells about 0% of its stock a month; Matick no sales days supply vs market no sales (target 60); 3 of 3 on the lot over 90 days)
+- Hold / reduce: Traverse (market sells about 45% of its stock a month; Matick 117 days supply vs market 68 (target 68); 17 of 45 on the lot over 90 days; only 1 Matick unit left stock, so the rate is blended with the market's)
+Trends:
+  * Silverado All: other dealers are selling about 61% of their stock a month (measured over the last 7 days); Matick 42% (Matick is selling it slower than the market).
+  * Equinox ICE: other dealers are selling about 48% of their stock a month (measured over the last 7 days); Matick 33% (Matick is selling it slower than the market).
+  * Traverse: other dealers are selling about 45% of their stock a month (measured over the last 7 days); Matick 9% (Matick is selling it slower than the market).
+  * Blazer EV is the slowest mover at other dealers (0% a month).
+  * Equinox EV is the slowest mover at other dealers (8% a month).
+  * Trax: Matick holds 21% of the group's inventory but had 8% of the units that left stock, so it is carrying more than its sales share.
+  * Traverse: Matick holds 13% of the group's inventory but had 3% of the units that left stock, so it is carrying more than its sales share.
+Notable changes at other dealers:
+  * Les Stanford Silverado All: 209 -> 151 (-58), drawdown on a fast-moving line
+  * Les Stanford Equinox ICE: 50 -> 74 (+24), restocking a fast-moving line
+  * Lafontaine of Plymouth TrailBlazer: 58 -> 74 (+16), same direction as the market
+  * Moran TrailBlazer: 19 -> 32 (+13), same direction as the market
+  * Feldman of Livonia Traverse: 30 -> 42 (+12), same direction as the market
+  * Serra Chevrolet Traverse: 34 -> 43 (+9), same direction as the market
+
+== Matick Buick GMC ==
+- Hold / reduce: Enclave (one of the slowest-moving lines in the market; market sells about 10% of its stock a month; Matick 395 days supply vs market 307 (target 75); 59 of 80 on the lot over 90 days; only 1 Matick unit left stock, so the rate is blended with the market's)
+- Hold / reduce: Encore GX (one of the slowest-moving lines in the market; market sells about 7% of its stock a month; Matick 366 days supply vs market 452 (target 75); 28 of 41 on the lot over 90 days; only 1 Matick unit left stock, so the rate is blended with the market's)
+- Hold / reduce: Envision (market sells about 14% of its stock a month; Matick 189 days supply vs market 207 (target 75); 13 of 25 on the lot over 90 days; only 1 Matick unit left stock, so the rate is blended with the market's)
+- Order more ~20 units: Envista (market sells about 13% of its stock a month; Matick 51 days supply vs market 231 (target 75); 11 of 37 on the lot over 90 days)
+- Hold / reduce: Acadia (one of the slowest-moving lines in the market; market sells about 8% of its stock a month; Matick 126 days supply vs market 390 (target 75); 7 of 11 on the lot over 90 days; only 1 Matick unit left stock, so the rate is blended with the market's)
+- Order more ~22 units: Sierra (All) (one of the fastest-moving lines in the market; market sells about 29% of its stock a month; Matick 63 days supply vs market 104 (target 75); 23 of 101 on the lot over 90 days)
+- Order more ~25 units: Sierra HD (one of the fastest-moving lines in the market; market sells about 30% of its stock a month; Matick 16 days supply vs market 98 (target 75); 2 of 6 on the lot over 90 days)
+- Order more ~27 units: Yukon & Yukon XL (market sells about 18% of its stock a month; Matick 28 days supply vs market 169 (target 75); 5 of 13 on the lot over 90 days)
+Trends:
+  * Sierra HD: other dealers are selling about 30% of their stock a month (measured over the last 11 days); Matick 151% (Matick is keeping pace).
+  * Sierra (All): other dealers are selling about 29% of their stock a month (measured over the last 11 days); Matick 46% (Matick is keeping pace).
+  * Terrain: other dealers are selling about 26% of their stock a month (measured over the last 11 days); Matick 95% (Matick is keeping pace).
+  * Encore GX is the slowest mover at other dealers (7% a month).
+  * Acadia is the slowest mover at other dealers (8% a month).
+  * Envista: Matick holds 17% of the group's inventory but had 38% of the units that left stock, so it is carrying less than its sales share.
+  * Yukon & Yukon XL: Matick holds 9% of the group's inventory but had 29% of the units that left stock, so it is carrying less than its sales share.
+  * Enclave: Matick holds 25% of the group's inventory but had 10% of the units that left stock, so it is carrying more than its sales share.
+Notable changes at other dealers:
+  * Lunghamer Encore GX: 42 -> 60 (+18), building stock on a slow line, so expect discounting
+  * Lunghamer Enclave: 36 -> 48 (+12), building stock on a slow line, so expect discounting
+  * Lunghamer Acadia: 5 -> 17 (+12), building stock on a slow line, so expect discounting
+  * Lunghamer Yukon & Yukon XL: 26 -> 33 (+7), same direction as the market
+  * Lunghamer Terrain: 16 -> 21 (+5), restocking a fast-moving line
+  * Lafontaine Acadia: 21 -> 26 (+5), building stock on a slow line, so expect discounting
