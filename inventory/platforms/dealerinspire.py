@@ -55,16 +55,28 @@ def to_vehicle(c: dict) -> Vehicle:
     )
 
 
+def _no_cards(page) -> str:
+    title = page.title() or ""
+    try:
+        body = " ".join((page.inner_text("body") or "").split())[:200]
+    except Exception:
+        body = ""
+    return f"no vehicle cards on {page.url} after 30s (title: '{title}'; page text: '{body}')"
+
+
 def scrape(page, dealer: dict) -> list[Vehicle]:
     site = dealer["site"].rstrip("/")
     out: dict[str, Vehicle] = {}
+    problems: list[str] = []
     for path in ("/new-vehicles/", "/used-vehicles/"):
         empty_pages = 0
         for p in range(1, 400):
             goto(page, f"{site}{path}?_p={p}")
             try:
-                page.wait_for_selector("[data-vehicle]", timeout=15000)
+                page.wait_for_selector("[data-vehicle]", timeout=30000 if p == 1 else 15000)
             except Exception:
+                if p == 1:  # remember what the page showed, so a failed run can be diagnosed
+                    problems.append(_no_cards(page))
                 break
             added = 0
             for c in page.evaluate(JS):
@@ -75,4 +87,6 @@ def scrape(page, dealer: dict) -> list[Vehicle]:
             empty_pages = empty_pages + 1 if added == 0 else 0
             if empty_pages >= 2:
                 break
+    if not out and problems:
+        raise RuntimeError("; ".join(problems))
     return list(out.values())
