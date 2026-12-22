@@ -96,9 +96,23 @@ def to_vehicle(c: dict, site: str) -> Vehicle:
     )
 
 
+def _wait_for_site_settings(page, timeout_s: int = 30) -> None:
+    """The page is opened at DOMContentLoaded, before Dealer.com's scripts have always set
+    window.DDC. Wait for the siteId instead of reading it straight away."""
+    try:
+        page.wait_for_function(
+            "() => window.DDC && DDC.siteSettings && DDC.siteSettings.siteId",
+            timeout=timeout_s * 1000)
+    except Exception as e:  # report what the page showed, so the run log explains it
+        title = page.title() or ""
+        raise RuntimeError(
+            f"Dealer.com siteId did not appear within {timeout_s}s on {page.url} (title: '{title}')") from e
+
+
 def scrape(page, dealer: dict) -> list[Vehicle]:
     site = dealer["site"].rstrip("/")
     goto(page, site + "/new-inventory/index.htm")
+    _wait_for_site_settings(page)
     out: dict[str, Vehicle] = {}
     for alias in ("INVENTORY_LISTING_DEFAULT_AUTO_ALL", "INVENTORY_LISTING_DEFAULT_AUTO_NEW",
                   "INVENTORY_LISTING_DEFAULT_AUTO_USED"):
