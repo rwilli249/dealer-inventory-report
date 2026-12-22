@@ -77,3 +77,36 @@ def test_email_test_override_without_smtp(tmp_path, monkeypatch):
     f.write_bytes(b"x")
     assert mailer.send({"email": {"enabled": False, "recipients": ["a@b.c"]}}, f, "d", "s", log=logs.append) is False
     assert any("only to t@x.y" in m for m in logs) and any("SMTP_HOST" in m for m in logs)
+
+
+def test_smtp_settings_forgive_paste_mistakes(monkeypatch):
+    from inventory import mailer
+    monkeypatch.setenv("SMTP_PORT", "SMTP_PORT=587")
+    monkeypatch.setenv("SMTP_HOST", ' "smtp.gmail.com" ')
+    assert mailer._port(lambda *_: None) == 587
+    assert mailer._setting("SMTP_HOST") == "smtp.gmail.com"
+    logs = []
+    monkeypatch.setenv("SMTP_PORT", "five eight seven")
+    assert mailer._port(logs.append) == 587 and "SMTP_PORT" in logs[0]
+
+
+def test_email_failure_does_not_crash(monkeypatch, tmp_path):
+    import smtplib
+    from inventory import mailer
+
+    class Refuse:
+        def __init__(self, *a, **k): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def starttls(self): pass
+        def login(self, u, p): raise smtplib.SMTPAuthenticationError(535, b"bad")
+
+    monkeypatch.setattr(mailer.smtplib, "SMTP", Refuse)
+    for k, v in {"SMTP_HOST": "smtp.gmail.com", "SMTP_PORT": "587", "SMTP_USER": "u@gmail.com",
+                 "SMTP_PASSWORD": "abcd efgh ijkl mnop"}.items():
+        monkeypatch.setenv(k, v)
+    f = tmp_path / "r.xlsx"
+    f.write_bytes(b"x")
+    logs = []
+    assert mailer.send({"email": {"enabled": True, "recipients": ["a@b.c"]}}, f, "d", "s", log=logs.append) is False
+    assert any("app password" in m for m in logs)
