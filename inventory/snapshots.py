@@ -10,6 +10,14 @@ import csv
 import gzip
 from pathlib import Path
 
+
+MIN_GAP_DAYS = 6  # compare with a run about a week old, not an extra test run from a few days ago
+
+
+def _gap(a: str, b: str) -> int:
+    from datetime import date
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days
+
 COLS = ["dealer", "condition", "vin", "make", "model", "report_column", "engine_group", "status", "in_inventory_since"]
 
 
@@ -36,14 +44,23 @@ def load(path: Path) -> dict[str, list[dict]]:
     return by
 
 
-def previous(dirpath: Path, run_date: str, max_files: int = 4) -> dict[str, tuple[str, list[dict]]]:
-    """For each dealer, its most recent snapshot strictly before run_date: {dealer: (date, rows)}.
-    Looks back at most max_files runs so a long-failed dealer isn't compared with stale data."""
+def previous(dirpath: Path, run_date: str, max_files: int = 4,
+             min_days: int = MIN_GAP_DAYS) -> dict[str, tuple[str, list[dict]]]:
+    """For each dealer, the snapshot to compare with: {dealer: (date, rows)}.
+    That is its most recent snapshot at least min_days before run_date (so an extra test run a
+    few days earlier doesn't hold back sell rates), or else its most recent one. Looks back at
+    most max_files runs so a long-failed dealer isn't compared with stale data."""
     out: dict[str, tuple[str, list[dict]]] = {}
+    recent: dict[str, tuple[str, list[dict]]] = {}
     if not dirpath.exists():
         return out
     older = sorted((p for p in dirpath.glob("*.csv.gz") if p.name[:10] < run_date), reverse=True)[:max_files]
     for p in older:
+        d = p.name[:10]
         for dealer, rows in load(p).items():
-            out.setdefault(dealer, (p.name[:10], rows))
+            recent.setdefault(dealer, (d, rows))
+            if _gap(d, run_date) >= min_days:
+                out.setdefault(dealer, (d, rows))
+    for dealer, v in recent.items():
+        out.setdefault(dealer, v)
     return out

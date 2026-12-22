@@ -60,8 +60,9 @@ on the same platform and change the name, label, site and store.
 
 ## Running it
 
-**Weekly, automatically, on GitHub.** `.github/workflows/weekly.yml` runs every Monday at
-11:00 UTC (6:00 AM Eastern in winter, 7:00 AM in summer). It reads every dealer, sends the email,
+**Weekly, automatically, on GitHub.** `.github/workflows/weekly.yml` runs every Sunday at
+11:00 UTC (6:00 AM Eastern in winter, 7:00 AM in summer). GitHub can start scheduled runs
+late when it is busy (one started 9 hours late), so the email may arrive later than 6 AM. It reads every dealer, sends the email,
 keeps the workbook for 90 days under the run's **Artifacts** (Actions tab → the run → Artifacts),
 and commits that week's history to `history/`. You can also start it any time with **Actions →
 Weekly dealer inventory report → Run workflow**. GitHub only runs the schedule once this is on
@@ -77,7 +78,7 @@ git clone https://github.com/rwilli249/dealer-inventory-report
 cd dealer-inventory-report
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 .\.venv\Scripts\python.exe run_report.py --channel msedge --only "Fox Toyota"   # quick test
-powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1               # every Monday 7 AM
+powershell -ExecutionPolicy Bypass -File scripts\install_task.ps1               # every Sunday 6 AM
 ```
 
 ## Email
@@ -96,7 +97,7 @@ secrets (Settings → Secrets and variables → Actions → New repository secre
 
 Then send one test: **Actions → Weekly dealer inventory report → Run workflow**, and put one
 address in *test_recipient*. Once the test looks right, set `email.enabled: true` in
-`dealers.yaml` and the Monday run emails everyone under `email.recipients`.
+`dealers.yaml` and the Sunday run emails everyone under `email.recipients`.
 
 Outlook / Microsoft 365 isn't used, because Microsoft has turned off password-based SMTP sign-in
 for most accounts. Sending from a company Microsoft 365 mailbox would need an app registration

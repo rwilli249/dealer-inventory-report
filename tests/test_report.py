@@ -110,3 +110,17 @@ def test_email_failure_does_not_crash(monkeypatch, tmp_path):
     logs = []
     assert mailer.send({"email": {"enabled": True, "recipients": ["a@b.c"]}}, f, "d", "s", log=logs.append) is False
     assert any("app password" in m for m in logs)
+
+
+def test_previous_prefers_a_run_about_a_week_old(tmp_path):
+    import json
+    from inventory import history
+    for d, n in (("2026-12-14", 1), ("2026-12-21", 2), ("2026-12-22", 3)):
+        (tmp_path / f"{d}.json").write_text(json.dumps({"A": {"All New": n}, **({"B": {"All New": n}} if d != "2026-12-21" else {})}))
+    prev = history.previous(tmp_path, "2026-12-27")
+    assert prev["A"][0] == "2026-12-21"      # 6 days old beats the 5-day-old test run
+    assert prev["B"][0] == "2026-12-14"      # B failed on the 21st, so its last week-old run
+    only_recent = history.previous(tmp_path, "2026-12-23")
+    assert only_recent["A"][0] == "2026-12-14"
+    (tmp_path / "2026-12-14.json").unlink()
+    assert history.previous(tmp_path, "2026-12-23")["A"][0] == "2026-12-22"  # nothing old enough: newest

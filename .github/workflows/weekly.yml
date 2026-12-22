@@ -2,7 +2,7 @@ name: Weekly dealer inventory report
 
 on:
   schedule:
-    - cron: "0 11 * * 1"   # Mondays 11:00 UTC = 6:00 AM Eastern (7:00 AM during daylight time)
+    - cron: "0 11 * * 0"   # Sundays 11:00 UTC = 6:00 AM Eastern (7:00 AM during daylight time)
   workflow_dispatch:
     inputs:
       send_email:
