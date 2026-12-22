@@ -14,9 +14,10 @@ New inventory by line (on hand / on lot / in transit or at factory / on lot over
   RAV4 Hybrid: 10 / 2 / 8 / 0
   Sienna: 5 / 0 / 5 / 0
   Tacoma: 31 / 13 / 18 / 0
-  Tundra: 22 / 8 / 14 / 1
+  Tundra: 21 / 8 / 13 / 1
 Notable changes at other dealers:
-  * Golling RAV4: 25 -> 34 (+9), same direction as the market
+  * Golling RAV4: 25 -> 33 (+8), same direction as the market
+  * Victory RAV4: 7 -> 12 (+5), same direction as the market
 
 == Matick Chevrolet ==
 The last snapshot is only 1 days old, too short for reliable sell rates. This report shows inventory and aging only; order suggestions start with next week's run.
