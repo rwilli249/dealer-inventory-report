@@ -38,6 +38,23 @@ def _assign_store(dealer: dict, raw: list[Vehicle]) -> tuple[list[Vehicle], str 
     return rows, note
 
 
+def _scrape_with_retry(page, d: dict, log) -> list[Vehicle] | Exception:
+    """One retry for a failed or empty read: sites sometimes fail once and work a minute later.
+    Failures are returned (and cached by the caller) so a group site is tried at most twice."""
+    for attempt in (1, 2):
+        try:
+            got = SCRAPERS[d["platform"]](page, d)
+            if got or attempt == 2:
+                return got
+            log(f"[{d['name']}] no vehicles on the first try, retrying")
+        except Exception as e:
+            if attempt == 2:
+                return e
+            log(f"[{d['name']}] first try failed ({type(e).__name__}: {str(e)[:150]}), retrying")
+        page.wait_for_timeout(5000)
+    return []
+
+
 def run(dealers: list[dict], *, headless: bool = False, channel: str | None = None, log=print) -> list[DealerResult]:
     from playwright.sync_api import sync_playwright
 
@@ -57,10 +74,7 @@ def run(dealers: list[dict], *, headless: bool = False, channel: str | None = No
             try:
                 if key not in site_cache:
                     log(f"[{d['name']}] scraping {d['site']} ({d['platform']})")
-                    try:
-                        site_cache[key] = SCRAPERS[d["platform"]](page, d)
-                    except Exception as e:  # cache failures too, so a group site is tried once
-                        site_cache[key] = e
+                    site_cache[key] = _scrape_with_retry(page, d, log)
                 cached = site_cache[key]
                 if isinstance(cached, Exception):
                     raise cached
