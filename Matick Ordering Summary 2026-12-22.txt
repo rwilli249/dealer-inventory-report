@@ -1,0 +1,51 @@
+MATICK ORDERING SUMMARY - week of 2026-12-22
+
+Season (general pattern, not measured from this data): December is usually the second-strongest month: year-end sales, luxury and truck buyers, and fleet/business purchases for tax reasons. Order for January, which is typically slow.
+
+== Matick Toyota ==
+The last snapshot is only 1 days old, too short for reliable sell rates. This report shows inventory and aging only; order suggestions start with next week's run.
+New inventory by line (on hand / on lot / in transit or at factory / on lot over 90 days):
+  4Runner: 22 / 2 / 20 / 0
+  Camry: 21 / 6 / 15 / 0
+  Corolla: 15 / 3 / 12 / 0
+  Grand Highlander: 3 / 0 / 3 / 0
+  Grand Highlander Hybrid: 4 / 0 / 4 / 0
+  RAV4: 36 / 2 / 34 / 0
+  RAV4 Hybrid: 10 / 2 / 8 / 0
+  Sienna: 5 / 0 / 5 / 0
+  Tacoma: 31 / 13 / 18 / 0
+  Tundra: 22 / 8 / 14 / 1
+Notable changes at other dealers:
+  * Golling RAV4: 25 -> 34 (+9), same direction as the market
+
+== Matick Chevrolet ==
+The last snapshot is only 1 days old, too short for reliable sell rates. This report shows inventory and aging only; order suggestions start with next week's run.
+New inventory by line (on hand / on lot / in transit or at factory / on lot over 90 days):
+  Trax: 138 / 134 / 4 / 66
+  TrailBlazer: 67 / 31 / 36 / 11
+  Equinox ICE: 208 / 143 / 65 / 32
+  Equinox EV: 2 / 2 / 0 / 2
+  Blazer ICE: 42 / 42 / 0 / 22
+  Blazer EV: 3 / 3 / 0 / 3
+  Traverse: 48 / 44 / 4 / 18
+  Silverado All: 365 / 350 / 15 / 92
+Notable changes at other dealers:
+  * Feldman of Novi Trax: 50 -> 77 (+27), same direction as the market
+  * Les Stanford Equinox ICE: 74 -> 98 (+24), same direction as the market
+  * Les Stanford Traverse: 24 -> 38 (+14), same direction as the market
+
+== Matick Buick GMC ==
+The last snapshot is only 1 days old, too short for reliable sell rates. This report shows inventory and aging only; order suggestions start with next week's run.
+New inventory by line (on hand / on lot / in transit or at factory / on lot over 90 days):
+  Enclave: 82 / 80 / 2 / 59
+  Encore GX: 45 / 41 / 4 / 28
+  Envision: 24 / 24 / 0 / 12
+  Envista: 44 / 37 / 7 / 11
+  Acadia: 11 / 11 / 0 / 7
+  Sierra (All): 117 / 101 / 16 / 23
+  Sierra HD: 7 / 6 / 1 / 2
+  Terrain: 5 / 4 / 1 / 3
+  Yukon & Yukon XL: 16 / 13 / 3 / 5
+Notable changes at other dealers:
+  * Fox Acadia: 20 -> 28 (+8), same direction as the market
+  * Lafontaine Acadia: 26 -> 32 (+6), same direction as the market
