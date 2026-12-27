@@ -55,43 +55,66 @@ def _scrape_with_retry(page, d: dict, log) -> list[Vehicle] | Exception:
     return []
 
 
+def _read_dealer(page, d: dict, site_cache: dict, log) -> DealerResult:
+    res = DealerResult(dealer=d)
+    t0 = time.time()
+    key = (d["platform"], d["site"].rstrip("/").lower())
+    try:
+        if key not in site_cache:
+            log(f"[{d['name']}] scraping {d['site']} ({d['platform']})")
+            site_cache[key] = _scrape_with_retry(page, d, log)
+        cached = site_cache[key]
+        if isinstance(cached, Exception):
+            raise cached
+        if not cached:
+            raise RuntimeError("the site returned no vehicles")
+        res.vehicles, note = _assign_store(d, cached)
+        res.ok = True
+        res.error = note
+        log(f"[{d['name']}] {len(res.vehicles)} vehicles")
+    except BlockedError as e:
+        res.error = f"Blocked: {e}"
+        log(f"[{d['name']}] BLOCKED: {e}")
+    except Exception as e:
+        res.error = f"{type(e).__name__}: {e}"
+        log(f"[{d['name']}] FAILED: {res.error}")
+        log(traceback.format_exc(limit=3))
+    res.seconds = round(time.time() - t0, 1)
+    return res
+
+
+LATE_RETRY_WAIT_S = 180  # bot checks that hold a site at the start often clear a few minutes later
+
+
 def run(dealers: list[dict], *, headless: bool = False, channel: str | None = None, log=print) -> list[DealerResult]:
     from playwright.sync_api import sync_playwright
 
-    results: list[DealerResult] = []
     site_cache: dict[tuple[str, str], list[Vehicle] | Exception] = {}
     with sync_playwright() as pw:
         launch = {"headless": headless}
         if channel:
             launch["channel"] = channel
         browser = pw.chromium.launch(**launch)
-        context = browser.new_context(viewport={"width": 1400, "height": 900}, locale="en-US")
-        page = context.new_page()
-        for d in dealers:
-            res = DealerResult(dealer=d)
-            t0 = time.time()
-            key = (d["platform"], d["site"].rstrip("/").lower())
-            try:
-                if key not in site_cache:
-                    log(f"[{d['name']}] scraping {d['site']} ({d['platform']})")
-                    site_cache[key] = _scrape_with_retry(page, d, log)
-                cached = site_cache[key]
-                if isinstance(cached, Exception):
-                    raise cached
-                if not cached:
-                    raise RuntimeError("the site returned no vehicles")
-                res.vehicles, note = _assign_store(d, cached)
-                res.ok = True
-                res.error = note
-                log(f"[{d['name']}] {len(res.vehicles)} vehicles")
-            except BlockedError as e:
-                res.error = f"Blocked: {e}"
-                log(f"[{d['name']}] BLOCKED: {e}")
-            except Exception as e:
-                res.error = f"{type(e).__name__}: {e}"
-                log(f"[{d['name']}] FAILED: {res.error}")
-                log(traceback.format_exc(limit=3))
-            res.seconds = round(time.time() - t0, 1)
-            results.append(res)
+
+        def new_page():
+            ctx = browser.new_context(viewport={"width": 1400, "height": 900}, locale="en-US")
+            return ctx.new_page()
+
+        page = new_page()
+        results = [_read_dealer(page, d, site_cache, log) for d in dealers]
+
+        failed = [i for i, r in enumerate(results) if not r.ok]
+        if failed:  # one last try at the end, in a fresh browser session
+            log(f"{len(failed)} dealer(s) failed; trying them again in {LATE_RETRY_WAIT_S}s with a fresh session")
+            time.sleep(LATE_RETRY_WAIT_S)
+            page = new_page()
+            for i in failed:
+                d = results[i].dealer
+                site_cache.pop((d["platform"], d["site"].rstrip("/").lower()), None)
+            for i in failed:
+                again = _read_dealer(page, results[i].dealer, site_cache, log)
+                if again.ok:
+                    again.error = ((again.error + "; ") if again.error else "") + "read on the end-of-run retry"
+                    results[i] = again
         browser.close()
     return results
