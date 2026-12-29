@@ -12,6 +12,13 @@
 #             true for group websites that list many stores: rows from other stores are
 #             left out of the tab altogether instead of being marked "No".
 
+# Dealers whose sites often block GitHub's servers. The Windows PC reads these early on Sunday
+# (scripts/install_pc_reading_task.ps1) and the GitHub run uses that reading only if it can't
+# read the dealer itself.
+pc_dealers:
+  - Bowman Chevrolet
+  - Victory Toyota Canton
+
 dealers:
   # ---------------- Toyota ----------------
   - {name: Matick Toyota, brand: toyota, label: Matick Toyota, platform: dealeron, site: https://www.maticktoyota.com, store: Macomb}

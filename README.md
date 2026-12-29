@@ -95,6 +95,19 @@ secrets (Settings → Secrets and variables → Actions → New repository secre
 | `SMTP_PASSWORD` | the app password (myaccount.google.com/apppasswords; needs 2-Step Verification) |
 | `SMTP_FROM` | the Gmail address |
 
+**Dealers that block GitHub (Bowman, Victory).** Their sites often keep GitHub's servers on a
+Cloudflare check page. The Windows PC reads just the `pc_dealers` listed in `dealers.yaml` every
+Sunday at 5:00 AM and pushes the result to `pc-readings/`. When the GitHub run can't read one of
+those dealers itself, it uses a PC reading up to 2 days old, and the Run Log says so. One-time setup
+on the PC, after `scripts\setup.ps1`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_pc_reading.ps1          # test now
+powershell -ExecutionPolicy Bypass -File scripts\install_pc_reading_task.ps1 # every Sunday 5 AM
+```
+
+The PC has to be on or asleep (the task wakes it), signed in, and able to `git push` to this repo.
+
 Then send one test: **Actions → Weekly dealer inventory report → Run workflow**, and put one
 address in *test_recipient*. Once the test looks right, set `email.enabled: true` in
 `dealers.yaml` and the Sunday run emails everyone under `email.recipients`.
