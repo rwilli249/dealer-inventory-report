@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from inventory import history, mailer, ordering, report, snapshots
+from inventory import history, mailer, ordering, pc_readings, report, snapshots
 from inventory.classify import classify
 from inventory.model import COLUMNS, from_row, to_row
 from inventory.scrape import DealerResult
@@ -68,10 +68,29 @@ def main(argv=None) -> int:
     ap.add_argument("--from-workbook", help="build the report from an existing workbook's 'All Vehicles' sheet")
     ap.add_argument("--send-email", action="store_true")
     ap.add_argument("--no-history", action="store_true", help="do not save this run's counts")
+    ap.add_argument("--pc-reading", action="store_true",
+                    help="read only the pc_dealers from dealers.yaml and save them to pc-readings/ (Windows PC)")
+    ap.add_argument("--pc-readings-dir", default=str(ROOT / "pc-readings"))
     args = ap.parse_args(argv)
 
     cfg = load_config(Path(args.config))
     dealers = cfg["dealers"]
+    if args.pc_reading:
+        wanted = {n.lower() for n in (cfg.get("pc_dealers") or [])}
+        dealers = [d for d in dealers if d["name"].lower() in wanted]
+        if not dealers:
+            print("No pc_dealers listed in dealers.yaml", file=sys.stderr)
+            return 2
+        from inventory.scrape import run
+        ok = 0
+        for r in run(dealers, headless=args.headless, channel=args.channel):
+            if r.ok and r.vehicles:
+                p = pc_readings.save(Path(args.pc_readings_dir), args.date, r.dealer["name"], r.vehicles)
+                print(f"Saved {len(r.vehicles)} vehicles for {r.dealer['name']} to {p}")
+                ok += 1
+            else:
+                print(f"{r.dealer['name']} not read: {r.error}")
+        return 0 if ok else 1
     if args.only:
         wanted = {n.lower() for n in args.only}
         dealers = [d for d in dealers if d["name"].lower() in wanted]
@@ -84,6 +103,7 @@ def main(argv=None) -> int:
     else:
         from inventory.scrape import run
         results = run(dealers, headless=args.headless, channel=args.channel)
+        pc_readings.fill_failed(results, Path(args.pc_readings_dir), args.date)
 
     hist = Path(args.history_dir)
     prev = history.previous(hist, args.date)
